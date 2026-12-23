@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fraud Detection Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h2>Credit Card Fraud Detection System</h2>
+</header>
+
+<div class="container">
+
+    <div class="upload-box">
+
+        <h2>Transaction Analysis</h2>
+
+        <p>Upload a CSV file to identify suspicious transactions.</p>
+
+        <form action="/predict"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="file"
+                   name="file"
+                   accept=".csv"
+                   required>
+
+            <br>
+
+            <button type="submit">Analyze Transactions</button>
+
+        </form>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+    </div>
+
+    {% if results %}
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Transactions</h3>
+            <h1>{{ total }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Fraudulent Transactions</h3>
+            <h1 class="fraud">{{ fraud_count }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Legitimate Transactions</h3>
+            <h1 class="legitimate">{{ legitimate_count }}</h1>
+        </div>
+
+    </div>
+
+    <div class="results">
+
+        <h2>Transaction Results</h2>
+
+        <table>
+
+            <tr>
+                <th>Transaction</th>
+                <th>Status</th>
+                <th>Fraud Probability</th>
+            </tr>
+
+            {% for item in results %}
+
+            <tr>
+                <td>{{ loop.index }}</td>
+
+                <td>
+                    {% if item.status == "Fraudulent" %}
+                        <span class="fraud">Fraudulent</span>
+                    {% else %}
+                        <span class="legitimate">Legitimate</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ item.probability }}%</td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
